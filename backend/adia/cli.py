@@ -1,11 +1,11 @@
 """Interface de linha de comando do protótipo ADIA-CognitiveLoop.
 
-O design §3.18 declara nove comandos. Estão implementados `doutor` (tarefa 1.3)
-e o grupo `itens`, com `validar` e `formatar` (tarefa 3.3). Os demais são
-declarados aqui, informam a fase e a tarefa em que entram e terminam com código
-diferente de zero: comando que ainda não faz nada e termina com sucesso é falsa
-impressão de sucesso, e num instrumento de pesquisa isso custa mais caro que a
-ausência do comando.
+Declara os 15 comandos da CLI: 13 estão implementados (`doutor`, `itens`,
+`guarda`, `indexar`, `exportar`, `excluir-dados`, `benchmark`,
+`amostra-de-dicas`, `participantes`, `professor`, `painel`, `limiares` e
+`backup`) e 2 seguem como stubs em `PENDENTES` (`migrar` e `replay`), que
+informam fase/tarefa e terminam com código diferente de zero: comando que ainda
+não faz nada nunca termina com sucesso.
 
 `doutor` atende R1.7 e R1.11. Reporta, para Python, `uv`, Node.js, `npm`, `git`
 e Ollama, a versão exigida, a versão detectada e a situação entre `presente`,
@@ -37,9 +37,8 @@ que o autor escolheu.
 Banco vazio é caso declarado, não erro. Diretório inexistente reprova — é
 caminho errado, e caminho errado silenciado produziria um "banco válido" que
 ninguém verificou. Diretório que existe e não tem nenhum `*.adia.toml` passa com
-aviso explícito na tela: até a tarefa 3.14, que escreve o banco inicial, essa é
-a situação normal do repositório, e reprovar por ela travaria o portão local
-inteiro por uma ausência já conhecida.
+aviso explícito na tela (útil ao apontar `--diretorio` para um banco em
+preparação).
 
 Códigos de saída:
 
@@ -50,10 +49,8 @@ Códigos de saída:
 | 2 | erro de uso da linha de comando (padrão do `argparse`) |
 | 3 | comando declarado cuja implementação pertence a outra fase |
 
-O relatório de `doutor` ganha os campos de fase posterior quando eles passarem a
-existir: `sqlite3.sqlite_version` e `esquema_versao` na Fase 2 (design §4.3 e
-§4.7) e `indice_rag` na Fase 4 (design §7.6). Nenhum deles tem o que reportar
-antes de haver banco e índice.
+Os campos `sqlite3.sqlite_version`, `esquema_versao` e `indice_rag` previstos no
+design ainda não foram incorporados ao relatório de `doutor`.
 """
 
 from __future__ import annotations
@@ -1217,13 +1214,12 @@ def _acrescentar_diretorio(analisador: argparse.ArgumentParser) -> None:
 
 
 def construir_analisador() -> argparse.ArgumentParser:
-    """Declara os nove comandos do design §3.18."""
+    """Declara os comandos da CLI `adia`."""
     analisador = argparse.ArgumentParser(
         prog="adia",
         description=(
-            "Ferramentas de linha de comando do protótipo ADIA-CognitiveLoop. "
-            "Nesta fase estão implementados `doutor` e o grupo `itens`; os demais "
-            "comandos informam a fase e a tarefa em que entram."
+            "Ferramentas de linha de comando do protótipo ADIA-CognitiveLoop "
+            "(13 comandos implementados; `migrar` e `replay` permanecem como stubs)."
         ),
     )
     comandos = analisador.add_subparsers(dest="comando", metavar="comando", required=True)

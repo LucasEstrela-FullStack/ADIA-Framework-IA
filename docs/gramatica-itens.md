@@ -9,8 +9,8 @@ a viole indicando caminho, linha e campo.
 > `carregador.py` na tarefa 3.2; `serializar_canonico` e `canonizar`, no mesmo
 > `carregador.py`, na tarefa 3.3.
 >
-> O formato TOML e a existência de um serializador canônico são decisão de design (`D12`),
-> ainda a transcrever para [`decisoes.md`](decisoes.md).
+> O formato TOML e a existência de um serializador canônico estão registrados como `D12` em
+> [`decisoes.md`](decisoes.md).
 
 ## 1. Formato e codificação do arquivo
 

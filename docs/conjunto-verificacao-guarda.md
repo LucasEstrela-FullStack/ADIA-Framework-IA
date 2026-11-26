@@ -7,6 +7,9 @@ sustenta. É a referência que R7.11 cita. O conjunto vive em
 O conjunto e o detector estão em `backend/adia/guarda/` (`veredito.py`, `aritmetica.py` e
 `conjunto.py`). Na versão de 2026-10-30, `adia guarda verificar` detecta 24 de 24 vazamentos
 e aceita 159 de 159 dicas legítimas (39 casos declarados mais as 144 dicas do catálogo).
+Além desta guarda de vazamento, a API aplica em seguida o filtro determinístico de forma por
+nível (`backend/adia/guarda/qualidade.py`, `DO-51`), documentado em
+[`criterios-aderencia.md`](criterios-aderencia.md).
 
 ## Portões
 

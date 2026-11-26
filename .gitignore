@@ -23,6 +23,7 @@ data/estudantes/
 *.db-shm
 *.sqlite
 *.sqlite3
+data/backups/
 
 # === Pesos de modelos e indices vetoriais ===
 *.gguf

@@ -38,10 +38,15 @@ código, em arquivos de configuração e nas exportações CSV.
 > [DO-31](#do-31--semente-injetada-no-construtor-nunca-gerador-com-estado)) registram
 > divergência em relação ao contrato de §3.1 que o design precisa absorver.
 >
-> As demais estão na seção [Pendências](#pendências), cada
-> uma com a tarefa que a produz. Nenhum valor foi inventado aqui: todos vêm do design ou
-> dos requisitos, com a origem citada, e o que foi medido nesta máquina traz o comando que
-> produziu a medida.
+> `D8` a `D11`, `D14` e `DO-37` a `DO-51` cobrem as **Fases 2 a 6**: API local, persistência
+> append-only, guarda de vazamento, escolha do modelo no Ollama, cegamento do estudante,
+> exportação CSV, retenção, painel do pesquisador, limiares versionados, projeto STEAM com
+> rubrica cega, roteamento direto por nível com RAG, mapa de calor de atalhos cognitivos,
+> simulador/análise de poder, DKT e filtro de qualidade das dicas.
+>
+> O que segue em aberto após as Fases 0 a 6 está na seção [Pendências](#pendências). Nenhum
+> valor foi inventado aqui: todos vêm do design, dos requisitos ou do código implementado, com
+> a origem citada, e o que foi medido nesta máquina traz o comando que produziu a medida.
 
 ---
 
@@ -51,8 +56,10 @@ código, em arquivos de configuração e nas exportações CSV.
 - **Decisão:** `requires-python = ">=3.13,<3.14"` em `pyproject.toml` e `3.13` em
   `.python-version` — a mesma versão nos dois arquivos, com precisão `maior.menor`. O
   ambiente é provisionado por `uv` em `.venv` dentro do diretório do projeto, e a
-  instalação de Python do sistema permanece inalterada. É **uma** versão menor abaixo do
-  3.14 indicado no `README.md`, dentro do limite de [DO-15](#do-15--limite-de-retrocesso-de-versão-de-python-duas-versões-menores).
+  instalação de Python do sistema permanece inalterada. Na Fase 0 ficou **uma** versão menor
+  abaixo do 3.14 originalmente indicado no `README.md`, dentro do limite de
+  [DO-15](#do-15--limite-de-retrocesso-de-versão-de-python-duas-versões-menores); o `README.md`
+  foi alinhado a 3.13 posteriormente.
 - **Justificativa:** o design §1.5 fixou 3.13 porque a cobertura de rodas binárias `cp314`
   do `torch` para Windows em CPU — dependência obrigatória do `Modelo_DKT` (R28.1, R28.2) —
   não estava verificada, e `pip` sem roda binária cai para compilação a partir do código
@@ -191,6 +198,7 @@ código, em arquivos de configuração e nas exportações CSV.
 ## DO-04 — Limiar de confiança 0,60 do `Classificador_Roteador`
 
 - **Data:** 2026-10-25
+- **Situação:** **substituída (em suspenso) por [DO-47](#do-47--papel-pelo-nível-sem-classificador-e-rag-com-corpus-inicial-revisável).** O papel sai diretamente do nível escolhido pelo estudante, sem classificador TF-IDF; este limiar fica sem uso enquanto `DO-47` vigorar.
 - **Decisão:** a confiança do roteador é `confianca = max P(papel)`. Com
   `confianca < 0,60`, o `Orquestrador_de_Dicas` entrega a **dica pré-escrita do nível
   autorizado** e registra `roteador_indeciso`.
@@ -295,6 +303,10 @@ código, em arquivos de configuração e nas exportações CSV.
 - **Origem:** R23.1; design §3.9.
 - **Revalidação:** se o tempo até perceber a indisponibilidade aparecer como problema em uso
   real, encurtar o cache antes de removê-lo.
+- **Situação no código:** o tempo limite de conexão de 1 s está implementado em
+  `backend/adia/ia/cliente_ollama.py`, mas o cache de 5 s da disponibilidade ainda não foi
+  implementado (registrado como `shortcut:` no módulo para avaliação caso apareça latência no
+  piloto).
 
 ## DO-10 — Limites do avaliador aritmético da guarda
 
@@ -406,12 +418,12 @@ código, em arquivos de configuração e nas exportações CSV.
 - **Data:** 2026-10-25
 - **Decisão:** diante de dependência obrigatória sem distribuição compatível com a versão
   de Python fixada, o retrocesso é de **uma versão menor por vez**, até o limite de **duas
-  versões menores abaixo da indicada no `README.md`**. Com 3.14 como referência, o conjunto
-  admissível é **{3.14, 3.13, 3.12}**; 3.11 ou inferior está fora. Cada passo registra,
-  neste arquivo, a dependência que bloqueou e a versão em que bloqueou. Se nenhuma das três
-  servir, `pyproject.toml` e `.python-version` **ficam inalterados** e o relatório lista as
-  dependências bloqueadoras e as versões avaliadas (R1.10) — não há retrocesso além de 3.12
-  sem decisão nova aqui.
+  versões menores abaixo da referência original de 3.14 na Fase 0**. Com 3.14 como referência
+  inicial, o conjunto admissível era **{3.14, 3.13, 3.12}**; 3.11 ou inferior está fora. Cada
+  passo registra, neste arquivo, a dependência que bloqueou e a versão em que bloqueou. Se
+  nenhuma das três servir, `pyproject.toml` e `.python-version` **ficam inalterados** e o
+  relatório lista as dependências bloqueadoras e as versões avaliadas (R1.10) — não há
+  retrocesso além de 3.12 sem decisão nova aqui.
 - **Justificativa:** R1.4 exige o limite registrado como decisão operacional, sem fixar o
   valor. Duas versões menores cobrem cerca de dois anos de lançamentos do CPython, que
   segue cadência anual, e mantêm o interpretador dentro da janela de correção de segurança
@@ -421,9 +433,9 @@ código, em arquivos de configuração e nas exportações CSV.
   de evidência: descer direto para o fundo da janela esconderia qual versão realmente
   bastava e qual dependência custou a queda.
 - **Origem:** R1.4 e R1.10; design §1.5 (D6, portão de verificação da Fase 0).
-- **Revalidação:** o limite está amarrado ao 3.14 do `README.md`. Se a versão de referência
-  do `README.md` mudar, a janela admissível se refaz a partir dela, e a mudança entra como
-  entrada nova neste registro.
+- **Revalidação:** o `README.md` foi posteriormente alinhado a 3.13 (`D6`). Qualquer nova
+  mudança da versão de referência exige entrada nova neste registro e refaz a janela
+  admissível a partir dela.
 
 ## DO-16 — Tempo limite de 5 s do comando de versão em `adia doutor`
 
@@ -1114,8 +1126,9 @@ pendência em vez de configurar agora um arquivo que ainda não há.
   apagar dados de menores a pedido e no prazo. Recalcular a decisão no replay faria uma
   mudança de limiar alterar em silêncio o que foi medido.
 - **Origem:** R14.2, R14.4, R25.7, R26; DO-14.
-- **Revalidação:** o prazo de 180 dias conta hoje da conclusão da sessão; passa a contar da
-  conclusão do teste de retenção quando ele existir, como DO-14 manda.
+- **Revalidação:** com a implementação do teste de retenção ([DO-43](#do-43--teste-de-retenção-na-mesma-sessão-com-a-janela-de-do-08)),
+  o prazo de 180 dias é gravado provisoriamente no fim dos ciclos e passa a contar da conclusão
+  da retenção assim que ela é entregue, cumprindo `DO-14`.
 
 ## DO-39 — A API só atende no laço local e só para `Host` conhecido
 
@@ -1153,13 +1166,16 @@ pendência em vez de configurar agora um arquivo que ainda não há.
 
 ## D14 — Modelo de geração: `qwen2.5:3b` em CPU (até 2026-11-04, `qwen2.5:1.5b`)
 
-- **Data:** 2026-10-30
-- **Decisão:** a API usa `qwen2.5:1.5b` no Ollama local, em CPU (`num_gpu: 0`), com
-  `temperature 0.3`, até 120 tokens e tempo limite de 20 s. Os candidatos não escolhidos
-  foram removidos, com o tamanho em disco registrado antes (R20.2, R24.6): `llama3.2:1b`
-  1,3 GB e `gemma3:1b` 806 MB. Também foram removidos `llama3.2:latest` (2,0 GB) e
-  `mxbai-embed-large` (669 MB), que o projeto não usa. Ficam instalados só `qwen2.5:1.5b`
-  (986 MB) e `bge-m3` (1,2 GB), este para o RAG de DO-11.
+- **Data:** 2026-10-30 (atualizada em 2026-11-04)
+- **Decisão:** desde 2026-11-04, a API usa **`qwen2.5:3b`** (1,9 GB) no Ollama local, em CPU
+  (`num_gpu: 0`), com `temperature 0.3`, até 120 tokens e tempo limite de **30 s**
+  (`MODELO_PADRAO` e `TEMPO_LIMITE_DA_GERACAO` em `backend/adia/ia/cliente_ollama.py`). O
+  padrão anterior (`qwen2.5:1.5b`, 986 MB, tempo limite de 20 s em 2026-10-30) permanece
+  instalado como recuo operacional para máquinas do piloto onde o p95 do 3B passe de 20 s
+  (`docs/piloto.md`), junto do `bge-m3` (1,2 GB) para o RAG de `DO-11`. Os candidatos não
+  escolhidos em 2026-10-30 foram removidos com o tamanho em disco registrado antes (R20.2,
+  R24.6): `llama3.2:1b` (1,3 GB), `gemma3:1b` (806 MB), `llama3.2:latest` (2,0 GB) e
+  `mxbai-embed-large` (669 MB).
 - **Justificativa:** benchmark de 2026-10-30
   ([relatório](relatorios/benchmark-2026-10-30.md)), 36 dicas L1 a L3 por modelo. O
   `llama3.2:1b` entregou a resposta em 12 das 36 (a guarda pegou todas) e teve mediana de
@@ -1534,20 +1550,18 @@ pendência em vez de configurar agora um arquivo que ainda não há.
 
 ## Pendências
 
-Decisões operacionais que o design já identifica mas cujo valor pertence a código ainda não
-escrito, ou que a tarefa 1.1 não produz. Cada uma entra neste registro pela tarefa indicada.
-A lista existe para que nenhuma se perca entre fases.
+Decisões operacionais previstas no design que permanecem em aberto após a conclusão das
+Fases 0 a 6. A lista existe para que nenhuma se perca antes do piloto ou de evoluções
+futuras.
 
-### Fases posteriores
+### Em aberto
 
 | Pendência | Origem |
 | --- | --- |
-| `package-lock.json` da raiz continua sem dependências: o frontend tem o próprio bloqueio em `frontend/package-lock.json`, sem entrada de workspace na raiz. Decidir se a raiz vira workspace ou se o bloqueio do frontend basta para R1.6. Ver D7 | R1.6; design §2.3 |
-| Caminho de cache dos binários do navegador e recusa de download na instalação do frontend, para que o download único de [DO-17](#do-17--triagem-de-dependências-que-exigem-rede) não se repita. Entra na tarefa 11.1, quando `frontend/package.json` passa a existir | R24.8; design §6.2 |
-| Triagem de rede do fecho do `package-lock.json`, pelo método de DO-17. A tarefa 11.1 traz o lado Node, e com ele um segundo bloqueio a triar | R24.8, R24.9; design §6.2 |
-| `D13` — busca vetorial exaustiva, com gatilho de revisão acima de 50 000 trechos | design §1.5 |
-| `responsavel_id` e `avaliador_id` no formato `PROF-NN`, mantidos fora do banco operacional | R25.3; design §4 |
-| Pesos padrão dos geradores, a metade que resta: banco de itens entre 12 e 60 (tarefa 3.14) e composição `3 / 10 / 20` do corpus sintético (Fase 4). O peso `indisponibilidade = 0,15` está em [DO-27](#do-27--geradores-do-hypothesis-validade-por-construção) | design §6.3 |
+| `package-lock.json` da raiz continua sem dependências: o frontend tem o próprio bloqueio em `frontend/package-lock.json`, sem entrada de workspace na raiz. Decidir se a raiz vira workspace ou se o bloqueio do frontend basta para R1.6. Ver `D7` | R1.6; design §2.3 |
+| Caminho de cache dos binários do navegador e recusa de download na instalação do frontend, para que o download único de [DO-17](#do-17--triagem-de-dependências-que-exigem-rede) não se repita quando a suíte `e2e` (Playwright) for adicionada | R24.8; design §6.2 |
+| Triagem de rede do fecho de `frontend/package-lock.json`, pelo método de `DO-17` (a triagem atual cobre o fecho Python de `uv.lock`) | R24.8, R24.9; design §6.2 |
+| Pesos padrão dos geradores de propriedade, a metade que resta: decidir se os geradores adotam banco entre 12 e 60 itens (o banco real já tem 36 itens em `data/itens/`) e composição `3 / 10 / 20` do corpus sintético. O peso `indisponibilidade = 0,15` está em [DO-27](#do-27--geradores-do-hypothesis-validade-por-construção) | design §6.3 |
 | Destino do registro da falha de escrita do próprio log de eventos, fora do banco | design §7 |
 | Janela de inatividade que dispara `sessao_interrompida`, com 45 minutos como ponto de partida | design §7 |
 | Limite global de corpo de requisição, com 64 KB como ponto de partida | design §7 |

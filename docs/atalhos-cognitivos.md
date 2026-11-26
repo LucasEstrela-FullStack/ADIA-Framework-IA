@@ -1,7 +1,7 @@
 # Eventos mensuráveis de atalho cognitivo
 
 Documento normativo dos eventos a partir dos quais o mapa de calor de atalhos cognitivos do
-`Painel_do_Professor` é construído. É a referência que R19.2 cita.
+painel do pesquisador (`adia painel`, `DO-44`) é construído. É a referência que R19.2 cita.
 
 > **Estado deste documento: provisório.** A spec não declara a lista de eventos. Os três
 > padrões abaixo foram decididos em [DO-48](decisoes.md) como ponto de partida e estão

@@ -29,11 +29,7 @@ e reporta; corrigir é ação humana, e o relatório diz qual é o passo de cada
 | `2` | Erro de uso da linha de comando |
 | `3` | Comando declarado cuja implementação pertence a outra fase |
 
-O `3` é dos outros comandos da CLI, não do `doutor`: `adia migrar`, `adia itens validar`,
-`adia itens formatar`, `adia guarda verificar`, `adia indexar`, `adia replay`,
-`adia exportar`, `adia excluir-dados` e `adia benchmark` estão declarados desde a Fase 0,
-informam a fase e a tarefa em que entram e terminam com código diferente de zero — comando
-que ainda não faz nada e termina com sucesso é falsa impressão de sucesso.
+O `3` vale apenas para os comandos da CLI ainda não implementados: dos 15 comandos de topo declarados em `backend/adia/cli.py`, 13 estão ativos (`doutor`, `itens` [`validar` e `formatar`], `guarda verificar`, `indexar`, `exportar`, `excluir-dados`, `benchmark`, `amostra-de-dicas`, `participantes criar`, `professor chave`, `painel`, `limiares` e `backup`) e apenas dois — `adia migrar` e `adia replay` — seguem como declarações pendentes com código `3` (embora as migrações de esquema já sejam aplicadas na abertura do `Repositorio` e o replay de verificação já rode na reconstrução e na exportação de sessões). Comando que ainda não faz nada e termina com sucesso seria falsa impressão de sucesso.
 
 ## O que o comando reporta
 
@@ -92,9 +88,9 @@ Três notas sobre a tabela:
   `.venv` (R1.2), não o que estiver no `PATH`. No Windows, `python --version` no `PATH`
   pode responder pelo atalho da loja de aplicativos, que não é o interpretador do projeto.
 
-As divergências frente ao `README.md` estão em [`decisoes.md`](decisoes.md): `D6` para a
-versão de Python e `D7` para a de Node.js, com motivo, data e gatilho de revalidação,
-conforme R1.3 e R1.9.
+As decisões de fixação de versão estão em [`decisoes.md`](decisoes.md): `D6` para Python 3.13
+(que o `README.md` também passou a indicar após a referência inicial a 3.14 na Fase 0) e `D7`
+para Node.js 24, com motivo, data e gatilho de revalidação, conforme R1.3 e R1.9.
 
 ### Estado desta máquina de desenvolvimento
 
@@ -113,8 +109,8 @@ trabalho no backend, que não usa Node.js.
 | Node.js `ausente` ou `divergente` | `nvm install 24` seguido de `nvm use 24` no `nvm-windows`, ou o instalador oficial da linha 24 (`D7`) |
 | `npm` `ausente` ou `divergente` | O `npm` acompanha o Node.js: corrigir a linha do Node resolve |
 | `git` `ausente` | Instalar o Git para Windows e reabrir o terminal |
-| Ollama `ausente` | Instalar o Ollama. A Fase 4 é a primeira que depende dele; as fases anteriores rodam sem |
-| Serviço do Ollama sem resposta | Nada a corrigir para rodar as etapas sem IA e o portão local. Para a Fase 4, subir o serviço |
+| Ollama `ausente` | Instalar o Ollama. As etapas sem IA e o portão local rodam sem ele; sem o serviço, a prática assistida usa o catálogo de dicas pré-escritas |
+| Serviço do Ollama sem resposta | Nada a corrigir para rodar as etapas sem IA e o portão local. Para dicas geradas por IA, `adia indexar` e `adia benchmark`, subir o serviço |
 | Arquivo de fixação ilegível | O relatório nomeia o arquivo e o que ele deveria declarar. Os arquivos de fixação são rastreados pelo git: `git checkout` sobre o arquivo restaura a versão fixada |
 
 ## Scripts de apoio
@@ -126,8 +122,10 @@ de cada comando nativo.
 | Script | O que faz |
 | --- | --- |
 | `doutor.ps1` | Executa `uv run adia doutor` e propaga o código de saída |
-| `dev-backend.ps1` | Sincroniza o ambiente por `uv sync` e sobe a API local em `127.0.0.1:8000` (D11). A aplicação entra na Fase 2, tarefa 9.1; até lá o script informa isso e termina com `3` |
-| `dev-frontend.ps1` | Instala o frontend por `npm ci` e sobe o Vite em `127.0.0.1:5173` (D11). O projeto Vite entra na Fase 3, tarefa 11.1; até lá o script informa isso e termina com `3` |
+| `dev-backend.ps1` | Sincroniza o ambiente por `uv sync`, declara as variáveis anti-telemetria de `DO-17` e sobe a API local em `127.0.0.1:8000` com `--reload` (`D11`) |
+| `dev-frontend.ps1` | Instala o frontend por `npm --prefix frontend ci` e sobe o Vite em `127.0.0.1:5173`, encaminhando `/api` para `127.0.0.1:8000` |
+| `verificar.ps1` | Roda o portão local de 8 passos com o Ollama desligado: `ruff`, `mypy --strict`, `import-linter`, `adia itens validar`, `adia guarda verificar`, `pytest` (cobertura ≥ 95% em `adia.nucleo` e `adia.guarda`, `DO-12`), `tsc` + `vitest` no frontend e `playwright` (atualmente pulado por não haver suíte `e2e`) |
+| `piloto.ps1` | Opera o piloto numa máquina da escola (`preparar`, `verificar`, `subir`, `parar`, `backup`), servindo a API e o build estático do frontend em `http://127.0.0.1:8000` sem Vite e sem rede no dia da coleta (ver [`piloto.md`](piloto.md)) |
 
 Os scripts são UTF-8 **sem BOM**, e o PowerShell 5.1 lê arquivo sem BOM pela página de
 código ANSI do sistema. Por isso o texto que eles **imprimem** é restrito a ASCII, e a
@@ -135,16 +133,16 @@ acentuação do relatório vem do processo do `adia`, que emite UTF-8; a linha
 `[Console]::OutputEncoding = [Text.Encoding]::UTF8` no início de cada script é o que faz o
 terminal decodificar esse UTF-8 corretamente.
 
-## O que ainda entra neste relatório
+## Campos previstos ainda ausentes do `doutor`
 
-O design prevê para o `doutor` três campos que dependem de código de fases posteriores, e
-eles entram junto com o código que os produz:
+O design prevê três campos adicionais para o relatório de `adia doutor`. Embora o banco SQLite
+e o índice RAG já existam no protótipo, esses campos ainda não foram incorporados ao comando:
 
-| Campo | Fase | Onde o design pede |
+| Campo | Situação | Onde o design pede |
 | --- | --- | --- |
-| `sqlite3.sqlite_version`, com falha abaixo de 3.31 | Fase 2 | §4.3 — a coluna gerada de `resposta` exige SQLite ≥ 3.31 |
-| `esquema_versao` e a verificação dos três *triggers* de imutabilidade | Fase 2 | §4.7 e §7.7 |
-| `indice_rag`, com instrução de rodar `adia indexar` | Fase 4 | §7.6 |
+| `sqlite3.sqlite_version`, com falha abaixo de 3.31 | Pendente no `doutor` | §4.3 — a coluna gerada de `resposta` exige SQLite ≥ 3.31 |
+| `esquema_versao` e a verificação dos *triggers* de imutabilidade | Pendente no `doutor` | §4.7 e §7.7 |
+| `indice_rag`, com instrução de rodar `adia indexar` | Pendente no `doutor` | §7.6 |
 
 ## Hardware de referência
 

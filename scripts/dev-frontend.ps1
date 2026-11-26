@@ -1,7 +1,7 @@
 # Servidor de desenvolvimento do frontend do protótipo ADIA-CognitiveLoop.
 #
 # Instala as dependências a partir de package-lock.json e sobe o Vite em
-# 127.0.0.1:5173, a origem que a API local aceita em CORS (D11).
+# 127.0.0.1:5173, encaminhando `/api` por proxy para a API local em 127.0.0.1:8000 (D11).
 #
 # `npm ci` em vez de `npm install`: a instalação tem de resolver exatamente as
 # versões do arquivo de bloqueio (R1.6), e `npm install` pode reescrevê-lo.

@@ -53,8 +53,8 @@ Uma linha por dica ou resposta, na ordem do registro.
 | `sessao_id` | texto | identificador da sessão |
 | `participante_id` | texto | pseudônimo `P-NNNN` |
 | `condicao` | `A`, `B`, `C` | condição sorteada |
-| `ciclo` | inteiro | 0 na linha de base, 1 a 3 nos ciclos |
-| `etapa` | texto | `linha_de_base`, `pratica_assistida` ou `desafio_independente` |
+| `ciclo` | inteiro | 0 na linha de base, 1 a 3 nos ciclos (3 também no teste de retenção) |
+| `etapa` | texto | `linha_de_base`, `pratica_assistida`, `desafio_independente` ou `teste_retencao` |
 | `sequencia` | inteiro | ordem do evento na sessão, a partir de 1 |
 | `tipo` | `dica`, `resposta` | |
 | `item_id` | texto | item apresentado |
@@ -80,19 +80,24 @@ Formato longo: uma linha por métrica de cada ciclo.
 | --- | --- | --- |
 | `sessao_id`, `participante_id`, `condicao`, `ciclo` | | como nos eventos |
 | `etapa` | texto | etapa de onde a métrica vem: `linha_de_base`, `pratica_assistida`, `desafio_independente`, `projeto_steam` ou `teste_retencao` |
-| `metrica` | texto | `acerto_assistido`, `dss`, `tai`, `tt`, `confianca_media`, `brier`, `iic`, `gap`, `vies`; no projeto STEAM, `steam_partes` (proporção de partes numéricas certas) e `steam_rubrica` (pontos da rubrica sobre o máximo, média dos avaliadores), sem decisão (DO-46) |
+| `metrica` | texto | nos ciclos: `acerto_assistido`, `dss`, `tai`, `tt`, `confianca_media`, `brier`, `iic`, `gap`, `vies`; na `linha_de_base` (sem decisão): `tai`, `confianca_media`, `brier`; no `teste_retencao` (ciclo 3, sem decisão): `tai`, `confianca_media`, `brier`, `retencao` e `horas_alem_da_janela` (`0` dentro das 216 h, ou as horas excedentes fora de protocolo, DO-08/DO-43); no `projeto_steam` (ciclo 3, sem decisão): `steam_partes` (proporção de partes numéricas certas) e `steam_rubrica` (pontos da rubrica sobre o máximo, média dos avaliadores, DO-46) |
 | `valor` | decimal | vazio quando indisponível |
 | `indisponivel_motivo` | texto | por que não há valor; vazio quando há |
-| `decisao` | texto | `fading`, `onloading`, `escalonar` ou `manter` |
-| `teto` | 1 a 4 | teto vigente no ciclo |
-| `teto_indicado` | 1 a 4 | teto que a regra indicou |
-| `teto_aplicado` | 1 a 4 | teto do ciclo seguinte de fato; difere do indicado em A e C |
-| `decisao_aplicada` | `1`, `0` | 1 só na condição B; em A e C a decisão é sombra |
+| `decisao` | texto | `fading`, `onloading`, `escalonar` ou `manter`; vazio fora dos ciclos |
+| `teto` | 1 a 4 | teto vigente no ciclo; vazio fora dos ciclos |
+| `teto_indicado` | 1 a 4 | teto que a regra indicou; vazio fora dos ciclos |
+| `teto_aplicado` | 1 a 4 | teto do ciclo seguinte de fato; difere do indicado em A e C; vazio fora dos ciclos |
+| `decisao_aplicada` | `1`, `0` | 1 só na condição B; em A e C a decisão é sombra; vazio fora dos ciclos |
 
-Domínio de `indisponivel_motivo`: `nenhum item praticado corrigido`, `nenhum item do desafio
-corrigido`, `sem respostas no desafio`, `sem item de transferência`, `nenhum item praticado`,
-`acerto assistido zero`, `aguardando_rubrica` (projeto enviado e ainda não avaliado), e os
-motivos do IIC, do gap e do viés, que repetem os de origem.
+Domínio de `indisponivel_motivo` (alinhado a `backend/adia/nucleo/` e `servico.py`):
+`nenhum item praticado corrigido`, `nenhum item do desafio corrigido`, `sem respostas no desafio`,
+`sem item de transferência`, `nenhum item praticado`, `acerto assistido zero`,
+`IIC depende de acerto independente e assistido disponíveis`,
+`nenhum item corrigido em linha_de_base`, `sem respostas em linha_de_base`,
+`nenhum item corrigido em teste_retencao`, `sem respostas em teste_retencao`,
+`retenção depende da TAI do pós-teste e do teste de retenção`, `TAI do pós-teste zero`,
+`projeto STEAM sem partes numéricas`, `aguardando_rubrica` (projeto enviado e ainda não avaliado),
+e os motivos compostos de `gap` e `vies`, que concatenam os de origem.
 
 ## Ida e volta
 

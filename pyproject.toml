@@ -6,8 +6,8 @@ readme = "README.md"
 authors = [{ name = "Lucas Abreu Estrela" }]
 requires-python = ">=3.13,<3.14"
 
-# Versão de Python fixada por D6 (docs/decisoes.md): 3.13, uma versão menor abaixo
-# do 3.14 indicado no README.md. O arquivo .python-version declara a mesma versão.
+# Versão de Python fixada por D6 (docs/decisoes.md): linha 3.13. O arquivo
+# .python-version declara a mesma versão.
 #
 # As versões exatas de dependências diretas e transitivas ficam em uv.lock (R1.6).
 # Aqui ficam apenas os intervalos: piso na versão auditada, teto na próxima versão
@@ -23,7 +23,7 @@ dependencies = [
     # Serializador canônico dos itens em TOML (D12). A leitura usa `tomllib`, da
     # biblioteca padrão; só a escrita precisa de biblioteca externa.
     "tomli-w>=1.2.0,<2",
-    # Busca vetorial exaustiva do RAG (D13) e aritmética das métricas.
+    # Busca vetorial exaustiva do RAG (D13). As métricas usam `decimal.Decimal` da stdlib.
     "numpy>=2.5.4,<3",
     # Classificador roteador: TF-IDF de n-gramas + regressão logística (design §3.8),
     # serializado com joblib e identificado por hash.
@@ -62,9 +62,10 @@ dev = [
 ]
 
 [project.scripts]
-# Ponto de entrada único da CLI (design §3.18). A função `principal` despacha os
-# subcomandos `doutor`, `migrar`, `itens`, `guarda`, `indexar`, `replay`, `exportar`,
-# `excluir-dados` e `benchmark`; é implementada na tarefa 1.3.
+# Ponto de entrada único da CLI (`backend/adia/cli.py`). A função `principal` despacha
+# os 15 comandos declarados (`doutor`, `itens`, `guarda`, `indexar`, `exportar`,
+# `excluir-dados`, `benchmark`, `amostra-de-dicas`, `participantes`, `professor`,
+# `painel`, `limiares`, `backup`, além dos stubs `migrar` e `replay`).
 adia = "adia.cli:principal"
 
 [build-system]
@@ -84,11 +85,10 @@ environments = ["sys_platform == 'win32'"]
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 addopts = "-q --strict-markers"
-# As 37 propriedades de §5 vivem uma por arquivo, nomeadas `p01_decisao_unica.py` a
-# `p37_tolerancia_decide.py` (design §6.2). O número no nome do arquivo é o que liga a
-# propriedade à seção que a enuncia, e perder essa ligação custaria mais que a linha
-# abaixo. Sem o padrão `p??_*`, o pytest simplesmente **não coletaria** esses arquivos:
-# a propriedade existiria no repositório, verde por nunca ter rodado.
+# Os testes de propriedade vivem em `backend/tests/propriedades/` sob o padrão `p??_*.py`
+# (hoje `p29`, `p30`, `p32` e `p33`; design §6.2). O número no nome do arquivo liga a
+# propriedade à especificação; sem o padrão `p[0-9][0-9]_*`, o pytest não coletaria
+# esses arquivos.
 # `ml/` mora na raiz, fora do pacote `adia`; os testes do simulador o importam daqui.
 pythonpath = ["."]
 python_files = ["test_*.py", "p[0-9][0-9]_*.py"]
@@ -166,10 +166,9 @@ select = ["E", "W", "F", "I", "UP", "B", "TID"]
 "datetime.date.today".msg = "O relógio é injetado (§3.0)."
 
 [tool.ruff.lint.per-file-ignores]
-# A exceção por arquivo é a declaração de onde o relógio realmente existe. Os padrões do
-# design (§6.2) aparecem aqui na forma `**`, porque o `*` do ruff não atravessa separador
-# de diretório e deixaria `adia/api/rotas/` e `ml/dkt/` fora da exceção — justamente onde
-# o relógio é lido.
+# A exceção por arquivo é a declaração de onde o relógio realmente existe. Os padrões
+# usam `**`, porque o `*` do ruff não atravessa separador de diretório e deixaria
+# submódulos como `adia/ia/rag/` e `ml/dkt/` fora da exceção.
 "backend/adia/api/**" = ["TID251"]
 "backend/adia/ia/**" = ["TID251"]
 "backend/adia/orquestracao/**" = ["TID251"]

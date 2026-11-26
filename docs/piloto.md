@@ -10,9 +10,11 @@ repositório.
   usá-lo com pessoas (ver [`protocolo.md`](protocolo.md)).
 - **BitLocker ligado** no disco da máquina. O banco `data/adia.db` e os backups guardam
   respostas de menores em texto puro; a cifragem do disco é a proteção contra perda ou roubo.
-- **Decisões de pesquisa em aberto** (revisão de 2026-10-30): escopo da TAI na regra,
-  base da confiança média (D9), contagem do DSS (D8), retorno de desempenho ao estudante
-  (DO-41), condição C no piloto e número de itens da retenção (DO-43).
+- **Decisões de pesquisa em aberto** (revisão de 2026-10-30 e ajustes posteriores): escopo
+  da TAI na regra, base da confiança média (D9), contagem do DSS (D8), retorno de desempenho
+  ao estudante (DO-41), condição C no piloto, número de itens da retenção (DO-43), peso entre
+  partes numéricas e rubrica no projeto STEAM (DO-46) e padrões/limiares de tempo do mapa de
+  calor de atalhos cognitivos (DO-48).
 
 ## Preparação, uma vez, com rede
 
@@ -79,7 +81,7 @@ mas fica marcada como fora de protocolo (DO-08, DO-43).
 ```powershell
 uv run adia painel               # exportacoes\painel-<data>.html
 uv run adia exportar             # exportacoes\<id>\eventos_*.csv e metricas_*.csv
-uv run adia limiares             # mostra; com --opcao valor grava versão nova
+uv run adia limiares             # mostra; veja --help para gravar versão nova
 ```
 
 O painel e os CSV ficam em `exportacoes/`, fora do git. O painel não passa pela API: o
